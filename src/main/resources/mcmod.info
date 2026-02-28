@@ -1,13 +1,11 @@
 [
   {
-    "modid": "viaversionplugin",
-    "name": "ViaVersionPlugin",
-    "description": "A plugin for MinusBounce that it helps you play on any version to 1.20.4.",
+    "modid": "viamcpforforge",
+    "name": "ViaMCPForForge",
+    "description": "A mod that it helps you play on any version to 1.21.6.",
     "version": "${version}",
     "mcversion": "${mcversion}",
-    "url": "https://minusbounce.lol",
-    "updateUrl": "https://github.com/MinusMC/ViaVersionPlugin",
-    "authorList": ["toidicakhia", "MinusMC"],
+    "authorList": ["toidicakhia"],
     "credits": "ViaMCP by FlorianMichael",
     "logoFile": "",
     "screenshots": [],

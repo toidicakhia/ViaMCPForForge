@@ -1,10 +1,9 @@
 plugins {
     id "java"
     id "idea"
-    id "org.jetbrains.kotlin.jvm"
     id "com.github.johnrengelman.shadow" version "6.1.0"
-    id "net.minecraftforge.gradle.forge"
-    id "org.spongepowered.mixin"
+    id 'xyz.wagyourtail.unimined' version "1.3.14"
+    id 'xyz.wagyourtail.jvmdowngrader' version '1.3.6'
 }
 
 repositories {
@@ -13,28 +12,41 @@ repositories {
     maven { url = "https://maven.minecraftforge.net/" }
     maven { url = "https://repo.spongepowered.org/repository/maven-public/" }
     maven { url = "https://jitpack.io/" }
-    maven { url = "https://repo.viaversion.com/"}
+    maven { url = "https://repo.viaversion.com/" }
 }
 
-archivesBaseName = project.archives_base_name
-version = project.mod_version
-group = project.maven_group
+base {
+    group = project.maven_group
+    archivesName = project.archives_base_name
+    version = project.mod_version
+}
 
-sourceCompatibility = targetCompatibility = 1.8
+sourceCompatibility = targetCompatibility = 17
 compileJava.options.encoding = "UTF-8"
 
-compileKotlin {
-    kotlinOptions {
-        jvmTarget = "1.8"
+unimined.minecraft {
+    version "1.8.9"
+
+    minecraftForge {
+        loader "11.15.1.2318-1.8.9"
+        mixinConfig("viamcpforforge.forge.mixin.json")
+        accessTransformer = file("src/main/resources/viamcpforforge_at.cfg")
+    }
+
+    mappings {
+        searge()
+        mcp("stable", "22-1.8.9")
+    }
+
+    remap(tasks.shadowJar) {
+        prodNamespace("searge")
+        mixinRemap {}
     }
 }
 
-minecraft {
-    version = "1.8.9-11.15.1.2318-1.8.9"
-    runDir = "run"
-    mappings = "stable_22"
-    makeObfSourceJar = false
-    clientJvmArgs += ["-Dfml.coreMods.load=net.minusmc.viaversionplugin.injection.forge.ViaVersionTransformerLoader"]
+downgradeJar {
+    inputFile = remapJar.archiveFile
+    logLevel = "FATAL"
 }
 
 configurations {
@@ -43,73 +55,35 @@ configurations {
 }
 
 dependencies {
-    compileOnly ("org.spongepowered:mixin:0.7.11-SNAPSHOT") {
-        exclude module: "guava"
-        exclude module: "commons-io"
-        exclude module: "gson"
+    include ("org.spongepowered:mixin:0.7.11-SNAPSHOT") {
         exclude module: "launchwrapper"
-        exclude module: "log4j-core"
-        exclude module: "slf4j-api"
     }
 
-    annotationProcessor("org.spongepowered:mixin:0.7.11-SNAPSHOT")
-    compileOnly "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
+    include "com.viaversion:viaversion-common:5.5.0-SNAPSHOT"
+    include "com.viaversion:viabackwards-common:5.4.3-SNAPSHOT"
+    include "com.viaversion:viarewind-common:4.0.10-SNAPSHOT"
 
-    include fileTree(dir: 'libs', include: '*.jar')
-    include "org.yaml:snakeyaml:${project.snake_yml_version}"
     include "org.slf4j:slf4j-api:${project.slf4j_version}"
-
-    compileOnly "com.github.toidicakhia:MinusBounce:70bde703b5"
 }
-
-processResources {
-    inputs.property "version", project.version
-    inputs.property "mcversion", project.minecraft.version
-
-    from(sourceSets.main.resources.srcDirs) {
-        include 'mcmod.info'
-
-        expand 'version':project.version, 'mcversion':project.minecraft.version
-    }
-
-    from(sourceSets.main.resources.srcDirs) {
-        exclude 'mcmod.info'
-    }
-
-    rename '(.+_at.cfg)', 'META-INF/$1'
-}
-
-tasks.register('moveResources') {
-    doLast {
-        ant.move file: "${buildDir}/resources/main",
-                todir: "${buildDir}/classes/java"
-    }
-}
-
-moveResources.dependsOn(processResources)
-classes.dependsOn(moveResources)
 
 jar {
     manifest.attributes(
-        "Plugin-Class": "net.minusmc.viaversionplugin.ViaVersionPlugin",
-        "MixinConfigs": "viaversionplugin.forge.mixin.json",
         "TweakClass": "org.spongepowered.asm.launch.MixinTweaker",
-        "TweakOrder": 0,
-        "FMLCorePlugin": "net.minusmc.viaversionplugin.injection.forge.ViaVersionTransformerLoader",
+        "TweakOrder": "0",
+        "MixinConfigs": "viamcpforforge.forge.mixin.json",
+        "FMLCorePlugin": "me.toidicakhia.viamcpforforge.injection.forge.ViaVersionTransformerLoader",
         "FMLCorePluginContainsFMLMod": true,
         "ForceLoadAsMod": true,
-        "FMLAT": "viaversionplugin_at.cfg"
+        "FMLAT": "viamcpforforge_at.cfg"
     )
 
+    dependsOn("shadowJar")
+    
     enabled = false
 }
 
-mixin {
-    add sourceSets.main, "viaversionplugin.mixins.refmap.json"
-}
-
 shadowJar {
-    archiveClassifier.set("")
+    archiveClassifier.set("dev")
     archiveBaseName = jar.archiveBaseName
     configurations = [project.configurations.include]
     compileJava.options.encoding = "UTF-8"
@@ -127,15 +101,4 @@ shadowJar {
     exclude "META-INF/versions/**"
 }
 
-reobf {
-    shadowJar {}
-}
-
-configurations {
-    external
-    compile.extendsFrom(external)
-}
-
-tasks.reobfShadowJar.mustRunAfter shadowJar
-
-tasks.reobfJar.dependsOn(shadowJar)
+remapJar.finalizedBy("shadeDowngradedApi")

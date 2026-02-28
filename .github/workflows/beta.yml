@@ -27,5 +27,5 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v2
         with:
-          name: ViaVersionPlugin
-          path: build/libs/viaversionplugin-0.5.jar
+          name: ViaMCPForForge
+          path: build/libs/viamcpforforge-0.7.jar

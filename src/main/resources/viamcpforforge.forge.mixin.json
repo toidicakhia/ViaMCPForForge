@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.7.11",
+  "compatibilityLevel": "JAVA_8",
+  "package": "me.toidicakhia.viamcpforforge.injection.forge.mixins",
+  "refmap": "viamcpforforge.mixins.refmap.json",
+  "mixins": [
+    "block.MixinBlock",
+    "block.MixinBlockLadder",
+    "block.MixinBlockLilyPad",
+    "client.MixinMinecraft",
+    "client.MixinWorld",
+    "entity.MixinEntity",
+    "entity.MixinEntityLivingBase",
+    "entity.MixinEntityPlayer",
+    "gui.MixinGuiMultiplayer",
+    "item.MixinItemBlock",
+    "network.MixinNetHandlerPlayClient",
+    "network.MixinNetworkManager",
+    "network.MixinNetworkManager_5",
+    "packets.MixinC0FPacketConfirmTransaction",
+    "packets.MixinS32PacketConfirmTransaction",
+    "render.MixinModelBiped",
+    "render.MixinLayerArmorBase",
+    "render.MixinEntityRenderer"
+  ]
+}

@@ -25,7 +25,7 @@ jobs:
           arguments: build --no-build-cache
           gradle-version: wrapper
       - name: Upload Artifact
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v7
         with:
           name: ViaMCPForForge
           path: build/libs/viamcpforforge-0.7.jar

@@ -29,23 +29,25 @@ import java.util.Collections;
 import java.util.List;
 
 public class AsyncVersionSlider extends GuiButton {
-    private float dragValue = (float) ViaLoadingBase.PROTOCOLS.indexOf(ViaLoadingBase.getInstance().getTargetVersion()) / (ViaLoadingBase.PROTOCOLS.size() - 1);
+    private float dragValue = 0f;
 
     private final List<ProtocolVersion> values;
     private float sliderValue;
     public boolean dragging;
 
-    public AsyncVersionSlider(int buttonId, int x, int y, int widthIn, int heightIn)
-    {
+    public AsyncVersionSlider(int buttonId, int x, int y, int widthIn, int heightIn) {
         super(buttonId, x, y, Math.max(widthIn, 110), heightIn, "");
         this.values = ViaLoadingBase.PROTOCOLS;
         Collections.reverse(values);
         this.sliderValue = dragValue;
-        this.displayString = values.get((int) Math.ceil(this.sliderValue * (values.size() - 1))).getName();
+
+        ProtocolVersion version = this.getVersionBySliderValue();
+        if (version != null) {
+            this.displayString = version.getName();
+        }
     }
 
-    public void drawButton(Minecraft mc, int mouseX, int mouseY)
-    {
+    public void drawButton(Minecraft mc, int mouseX, int mouseY) {
         super.drawButton(mc, mouseX, mouseY);
     }
 
@@ -53,34 +55,26 @@ public class AsyncVersionSlider extends GuiButton {
      * Returns 0 if the button is disabled, 1 if the mouse is NOT hovering over this button and 2 if it IS hovering over
      * this button.
      */
-    protected int getHoverState(boolean mouseOver)
-    {
+    protected int getHoverState(boolean mouseOver) {
         return 0;
     }
 
     /**
      * Fired when the mouse button is dragged. Equivalent of MouseListener.mouseDragged(MouseEvent e).
      */
-    protected void mouseDragged(Minecraft mc, int mouseX, int mouseY)
-    {
-        if (this.visible)
-        {
-            if (this.dragging)
-            {
-                this.sliderValue = (float)(mouseX - (this.xPosition + 4)) / (float)(this.width - 8);
+    protected void mouseDragged(Minecraft mc, int mouseX, int mouseY) {
+        if (this.visible) {
+            if (this.dragging) {
+                this.sliderValue = (float) (mouseX - (this.xPosition + 4)) / (float) (this.width - 8);
                 this.sliderValue = MathHelper.clamp_float(this.sliderValue, 0.0F, 1.0F);
                 this.dragValue = sliderValue;
-
-                // Ceil index to show correctly display string (26.999998 => 27)
-                int selectedProtocolIndex = (int) Math.ceil(this.sliderValue * (values.size() - 1));
-                this.displayString = values.get(selectedProtocolIndex).getName();
-                ViaLoadingBase.getInstance().reload(values.get(selectedProtocolIndex));
+                this.setVersionFromSlider();
             }
 
             mc.getTextureManager().bindTexture(buttonTextures);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            this.drawTexturedModalRect(this.xPosition + (int)(this.sliderValue * (float)(this.width - 8)), this.yPosition, 0, 66, 4, 20);
-            this.drawTexturedModalRect(this.xPosition + (int)(this.sliderValue * (float)(this.width - 8)) + 4, this.yPosition, 196, 66, 4, 20);
+            this.drawTexturedModalRect(this.xPosition + (int) (this.sliderValue * (float) (this.width - 8)), this.yPosition, 0, 66, 4, 20);
+            this.drawTexturedModalRect(this.xPosition + (int) (this.sliderValue * (float) (this.width - 8)) + 4, this.yPosition, 196, 66, 4, 20);
         }
     }
 
@@ -88,22 +82,16 @@ public class AsyncVersionSlider extends GuiButton {
      * Returns true if the mouse has been pressed on this control. Equivalent of MouseListener.mousePressed(MouseEvent
      * e).
      */
-    public boolean mousePressed(Minecraft mc, int mouseX, int mouseY)
-    {
-        if (super.mousePressed(mc, mouseX, mouseY))
-        {
+    public boolean mousePressed(Minecraft mc, int mouseX, int mouseY) {
+        if (super.mousePressed(mc, mouseX, mouseY)) {
             this.sliderValue = (mouseX - (this.xPosition + 4f)) / (this.width - 8);
             this.sliderValue = MathHelper.clamp_float(this.sliderValue, 0.0F, 1.0F);
             this.dragValue = sliderValue;
 
-            int selectedProtocolIndex = (int) Math.ceil(this.sliderValue * (values.size() - 1));
-            this.displayString = values.get(selectedProtocolIndex).getName();
-            ViaLoadingBase.getInstance().reload(values.get(selectedProtocolIndex));
+            this.setVersionFromSlider();
             this.dragging = true;
             return true;
-        }
-        else
-        {
+        } else {
             return false;
         }
     }
@@ -111,17 +99,30 @@ public class AsyncVersionSlider extends GuiButton {
     /**
      * Fired when the mouse button is released. Equivalent of MouseListener.mouseReleased(MouseEvent e).
      */
-    public void mouseReleased(int mouseX, int mouseY)
-    {
+    public void mouseReleased(int mouseX, int mouseY) {
         this.dragging = false;
     }
 
-    public void setVersion(int protocol)
-    {
-        this.dragValue = (float) ViaLoadingBase.PROTOCOLS.indexOf(ProtocolVersion.getProtocol(protocol)) / (ViaLoadingBase.PROTOCOLS.size() - 1);
+    public void setVersion(ProtocolVersion protocolVersion) {
+        this.dragValue = (float) ViaLoadingBase.PROTOCOLS.indexOf(protocolVersion) / (ViaLoadingBase.PROTOCOLS.size() - 1);
         this.sliderValue = this.dragValue;
+        this.displayString = this.getVersionBySliderValue().getName();
+    }
 
-        int selectedProtocolIndex = (int) Math.ceil(this.sliderValue * (values.size() - 1));
-        this.displayString = values.get(selectedProtocolIndex).getName();
+    private void setVersionFromSlider() {
+        ProtocolVersion selectedVersion = this.getVersionBySliderValue();
+
+        if (selectedVersion != null)
+            ViaLoadingBase.getInstance().reload(selectedVersion);
+    }
+
+    private ProtocolVersion getVersionBySliderValue() {
+        // Ceil index to show correctly display string (26.999998 => 27)
+        int idx = (int) Math.ceil(this.sliderValue * (values.size() - 1));
+
+        if (idx >= 0 && idx <= values.size())
+            return values.get(idx);
+
+        return null;
     }
 }

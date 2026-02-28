@@ -5,9 +5,9 @@
  */
 package me.toidicakhia.viamcpforforge.injection.forge.mixins.block;
 
-import net.minecraft.block.BlockLadder;
-import me.toidicakhia.viamcpforforge.utils.ViaVersionUtils;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import me.toidicakhia.viamcpforforge.utils.ViaVersionUtils;
+import net.minecraft.block.BlockLadder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;

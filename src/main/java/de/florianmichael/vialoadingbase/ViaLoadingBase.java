@@ -27,15 +27,17 @@ import com.viaversion.viaversion.protocol.ProtocolManagerImpl;
 import de.florianmichael.vialoadingbase.model.Platform;
 import de.florianmichael.vialoadingbase.platform.ViaBackwardsPlatformImpl;
 import de.florianmichael.vialoadingbase.platform.ViaRewindPlatformImpl;
-import de.florianmichael.vialoadingbase.platform.viaversion.VLBViaCommandHandler;
-import de.florianmichael.vialoadingbase.platform.viaversion.VLBViaProviders;
 import de.florianmichael.vialoadingbase.platform.ViaVersionPlatformImpl;
+import de.florianmichael.vialoadingbase.platform.viaversion.VLBViaCommandHandler;
 import de.florianmichael.vialoadingbase.platform.viaversion.VLBViaInjector;
+import de.florianmichael.vialoadingbase.platform.viaversion.VLBViaProviders;
 import de.florianmichael.vialoadingbase.util.JLoggerToLog4j;
 import org.apache.logging.log4j.LogManager;
 
 import java.io.File;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -105,8 +107,7 @@ public class ViaLoadingBase {
                 platform(viaVersionPlatform).
                 loader(new VLBViaProviders()).
                 injector(new VLBViaInjector()).
-                commandHandler(new VLBViaCommandHandler())
-                ;
+                commandHandler(new VLBViaCommandHandler());
 
         if (this.managerBuilderConsumer != null) this.managerBuilderConsumer.accept(builder);
 
@@ -138,8 +139,8 @@ public class ViaLoadingBase {
         return runDirectory;
     }
 
-    public int getNativeVersion() {
-        return nativeVersion;
+    public ProtocolVersion getNativeVersion() {
+        return nativeProtocolVersion;
     }
 
     public Supplier<JsonObject> getDumpSupplier() {
@@ -157,11 +158,6 @@ public class ViaLoadingBase {
         } catch (Exception ignored) {
             return false;
         }
-    }
-
-    @Deprecated
-    public static List<ProtocolVersion> getProtocols() {
-        return PROTOCOLS;
     }
 
     public static class ViaLoadingBaseBuilder {

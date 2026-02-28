@@ -5,9 +5,9 @@
  */
 package me.toidicakhia.viamcpforforge.injection.forge.mixins.entity;
 
-import net.minecraft.entity.Entity;
-import me.toidicakhia.viamcpforforge.utils.ViaVersionUtils;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import me.toidicakhia.viamcpforforge.utils.ViaVersionUtils;
+import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

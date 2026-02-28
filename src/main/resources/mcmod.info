@@ -2,9 +2,9 @@
   {
     "modid": "viamcpforforge",
     "name": "ViaMCPForForge",
-    "description": "A mod that it helps you play on any version to 1.21.6.",
-    "version": "${version}",
-    "mcversion": "${mcversion}",
+    "description": "A mod which helps you play on any version from 1.8.9 to 1.21.11.",
+    "version": "0.8",
+    "mcversion": "1.8.9",
     "authorList": ["toidicakhia"],
     "credits": "ViaMCP by FlorianMichael",
     "logoFile": "",

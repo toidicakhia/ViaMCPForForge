@@ -44,7 +44,10 @@ unimined.minecraft {
 
 downgradeJar {
     inputFile = remapJar.archiveFile
-    logLevel = "FATAL"
+}
+
+shadeDowngradedApi {
+    archiveClassifier = ""
 }
 
 configurations {
@@ -57,11 +60,9 @@ dependencies {
         exclude module: "launchwrapper"
     }
 
-    include "com.viaversion:viaversion-common:5.5.0-SNAPSHOT"
-    include "com.viaversion:viabackwards-common:5.4.3-SNAPSHOT"
-    include "com.viaversion:viarewind-common:4.0.10-SNAPSHOT"
-
-    // include "org.slf4j:slf4j-api:${project.slf4j_version}"
+    include "com.viaversion:viaversion-common:${project.viaversion_version}"
+    include "com.viaversion:viabackwards-common:${project.viabackwards_version}"
+    include "com.viaversion:viarewind-common:${project.viarewind_version}"
 }
 
 jar {

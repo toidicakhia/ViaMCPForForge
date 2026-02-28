@@ -35,7 +35,7 @@ public class AsyncVersionSlider extends GuiButton {
     private float sliderValue;
     public boolean dragging;
 
-    public AsyncVersionSlider(int buttonId, int x, int y , int widthIn, int heightIn)
+    public AsyncVersionSlider(int buttonId, int x, int y, int widthIn, int heightIn)
     {
         super(buttonId, x, y, Math.max(widthIn, 110), heightIn, "");
         this.values = ViaLoadingBase.PROTOCOLS;
@@ -92,7 +92,7 @@ public class AsyncVersionSlider extends GuiButton {
     {
         if (super.mousePressed(mc, mouseX, mouseY))
         {
-            this.sliderValue = (float)(mouseX - (this.xPosition + 4)) / (float)(this.width - 8);
+            this.sliderValue = (mouseX - (this.xPosition + 4f)) / (this.width - 8);
             this.sliderValue = MathHelper.clamp_float(this.sliderValue, 0.0F, 1.0F);
             this.dragValue = sliderValue;
 

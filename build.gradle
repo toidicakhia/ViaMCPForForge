@@ -9,9 +9,7 @@ plugins {
 repositories {
     mavenLocal()
     mavenCentral()
-    maven { url = "https://maven.minecraftforge.net/" }
     maven { url = "https://repo.spongepowered.org/repository/maven-public/" }
-    maven { url = "https://jitpack.io/" }
     maven { url = "https://repo.viaversion.com/" }
 }
 
@@ -63,7 +61,7 @@ dependencies {
     include "com.viaversion:viabackwards-common:5.4.3-SNAPSHOT"
     include "com.viaversion:viarewind-common:4.0.10-SNAPSHOT"
 
-    include "org.slf4j:slf4j-api:${project.slf4j_version}"
+    // include "org.slf4j:slf4j-api:${project.slf4j_version}"
 }
 
 jar {

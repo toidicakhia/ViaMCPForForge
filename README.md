@@ -1,22 +1,40 @@
-# ViaVersionPlugin
-A plugin for MinusBounce that it helps you play on any version to 1.20.6
+# ViaMCPForForge
+A Minecraft Forge mod for **1.8.9** that allows you to connect to servers running any version from **1.7.2 to 1.21.11**.
 
-### Information of MinusBounce
-- Website: https://minusbounce.lol
-- Discord: https://discord.minusbounce.lol
+Built on top of [ViaMCP](https://github.com/ViaVersionMCP/ViaMCP) by FlorianMichael, integrating [ViaVersion](https://github.com/ViaVersion/ViaVersion), [ViaBackwards](https://github.com/ViaVersion/ViaBackwards), and [ViaRewind](https://github.com/ViaVersion/ViaRewind) for comprehensive protocol translation.
 
-### Why do we develop this?
-ViaForge has some issue that you can't use like some anticheats flagged when you change to >= 1.17, no custom packet.
+### Why ViaMCPForForge?
+ViaForge has known issues such as anticheats flagging clients on version changes to 1.17 and above, and lack of custom packet support. ViaMCPForForge addresses these limitations.
+
+### Requirements
+- Minecraft **1.8.9**
+- Forge **11.15.1.2318-1.8.9**
+- Java **8** or newer
+
+### Supported Server Versions
+1.7.2 → 1.21.11 (49 versions)
 
 ### Installation
-- Step 1: Make sure that MinusBounce was installed in mods folder. If it wasn't installed, you can download in [here](https://minusbounce.lol/download)
-- Step 2: Download ViaVersionPlugin from [here](https://github.com/MinusMC/ViaVersionPlugin/releases)
-- Step 3: Extract, and copy jar file to mods folder
-- Step 4: Launch!
+1. Install [Minecraft Forge 11.15.1.2318 for 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html)
+2. Download the latest `viamcpforforge-*.jar` from [Actions](https://github.com/toidicakhia/ViaMCPForForge/actions)
+3. Place the jar into your `.minecraft/mods` folder
+4. Launch the game — use the in-game protocol selector to choose your target server version
+
+### Building from Source
+Requires **Java 17** to compile (the build toolchain uses `jvmdowngrader` to produce a Java 8-compatible jar).
+```bash
+git clone https://github.com/toidicakhia/ViaMCPForForge.git
+cd ViaMCPForForge
+./gradlew build
+```
+The output jar will be at `build/libs/viamcpforforge-*.jar`.
 
 ### Credits
-- Fyxar (for old 1.17 transaction fix)
-- [ViaVersion](https://github.com/ViaVersion/ViaVersion)
-- FlorianMichael (for [ViaMCP](https://github.com/ViaVersionMCP/ViaMCP) and transaction fix)
-- toidicakhia (Mixin code)
-- Aspw (for some fixes from https://github.com/Aspw-w/ViaForgePlus)
+- [FlorianMichael](https://github.com/FlorianMichael) — [ViaMCP](https://github.com/ViaVersionMCP/ViaMCP) and transaction fix
+- [ViaVersion Team](https://github.com/ViaVersion) — [ViaVersion](https://github.com/ViaVersion/ViaVersion), [ViaBackwards](https://github.com/ViaVersion/ViaBackwards), [ViaRewind](https://github.com/ViaVersion/ViaRewind)
+- [Aspw](https://github.com/Aspw-w) — fixes from [ViaForgePlus](https://github.com/Aspw-w/ViaForgePlus)
+- Fyxar — 1.17 transaction fix
+- [toidicakhia](https://github.com/toidicakhia) — Mixin code and Forge integration
+
+### License
+This project is licensed under the [GNU General Public License v3.0](LICENSE).

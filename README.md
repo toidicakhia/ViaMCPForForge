@@ -9,7 +9,7 @@ ViaForge has known issues such as anticheats flagging clients on version changes
 ### Requirements
 - Minecraft **1.8.9**
 - Forge **11.15.1.2318-1.8.9**
-- Java **17** or newer
+- Java **8** or newer
 
 ### Supported Server Versions
 1.7.2 → 1.21.11 (49 versions)
@@ -21,6 +21,7 @@ ViaForge has known issues such as anticheats flagging clients on version changes
 4. Launch the game — use the in-game protocol selector to choose your target server version
 
 ### Building from Source
+Requires **Java 17** to compile (the build toolchain uses `jvmdowngrader` to produce a Java 8-compatible jar).
 ```bash
 git clone https://github.com/toidicakhia/ViaMCPForForge.git
 cd ViaMCPForForge

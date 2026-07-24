@@ -18,17 +18,12 @@
 
 package me.toidicakhia.viamcpforforge.injection.forge.mixins.entity;
 
-import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import de.florianmichael.vialoadingbase.ViaLoadingBase;
-import me.toidicakhia.viamcpforforge.utils.MovementState;
-import me.toidicakhia.viamcpforforge.utils.ViaPacketUtil;
-import me.toidicakhia.viamcpforforge.utils.ViaVersionUtils;
+import me.toidicakhia.viamcpforforge.handler.entity.EntityPlayerSPHandler;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.Minecraft;
-import net.minecraft.util.MovementInput;
+import net.minecraft.entity.item.EntityItem;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -38,70 +33,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EntityPlayerSP.class)
 public abstract class MixinEntityPlayerSP {
-
     @Shadow
     private int positionUpdateTicks;
 
-    @Shadow
-    public MovementInput movementInput;
-
-    @Unique
-    private MovementState lastState;
-
-    /**
-     * @author toidicakhia
-     * @reason use version-dependent movement threshold for 1.18.2+
-     */
     @ModifyConstant(method = "onUpdateWalkingPlayer", constant = @Constant(doubleValue = 9.0E-4))
     private double modifyThreshold(double original) {
-        if (ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_18_2))
-            return 0.0002 * 0.0002;
-
-        return original;
+        return EntityPlayerSPHandler.resolveThreshold();
     }
 
-    /**
-     * @author toidicakhia
-     * @reason cancel forced position update every 20 ticks on 1.9+ servers
-     */
     @Redirect(method = "onUpdateWalkingPlayer", at = @At(value = "FIELD", target = "Lnet/minecraft/client/entity/EntityPlayerSP;positionUpdateTicks:I", ordinal = 0))
     private int redirectPositionUpdateTicksForFlag(EntityPlayerSP instance) {
-        if (ViaLoadingBase.getInstance().getTargetVersion().newerThan(ProtocolVersion.v1_8)) {
-            return 0;
-        }
-        return this.positionUpdateTicks;
+        return EntityPlayerSPHandler.resolvePositionUpdateTicksForFlag(positionUpdateTicks);
     }
 
-    /**
-     * @author toidicakhia
-     * @reason move positionUpdateTicks++ to end of method for 1.9+
-     */
     @Inject(method = "onUpdateWalkingPlayer", at = @At(value = "FIELD", target = "Lnet/minecraft/client/entity/EntityPlayerSP;lastReportedPitch:F", shift = At.Shift.AFTER))
     private void afterLastReportedPitch(CallbackInfo ci) {
-        if (ViaLoadingBase.getInstance().getTargetVersion().newerThan(ProtocolVersion.v1_8)) {
-            ++this.positionUpdateTicks;
-        }
+        this.positionUpdateTicks = EntityPlayerSPHandler.afterLastReportedPitch(this.positionUpdateTicks);
+        this.positionUpdateTicks++;
+    }
+
+    @Inject(method = "onUpdate", at = @At("RETURN"))
+    private void onUpdateReturn(CallbackInfo ci) {
+        EntityPlayerSPHandler.handleMovementState();
     }
 
     /**
      * @author toidicakhia
-     * @reason send movement input state for 1.21.2+
+     * @reason 1.17 drop item fix
      */
-    @Inject(method = "onUpdate", at = @At("RETURN"))
-    private void onUpdateReturn(CallbackInfo ci) {
-        MovementState newState = new MovementState(
-            movementInput.moveForward > 0.0F,
-            movementInput.moveForward < 0.0F,
-            movementInput.moveStrafe > 0.0F,
-            movementInput.moveStrafe < 0.0F,
-            movementInput.jump,
-            movementInput.sneak,
-            Minecraft.getMinecraft().gameSettings.keyBindSprint.isKeyDown()
-        );
-
-        if (!newState.equals(lastState) && ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_21_2)) {
-            ViaPacketUtil.sendPacketMovementInputv1212(newState);
-            lastState = newState;
-        }
+    @Overwrite
+    public EntityItem dropOneItem(boolean dropAll) {
+        return EntityPlayerSPHandler.handleDropItem(dropAll);
     }
 }

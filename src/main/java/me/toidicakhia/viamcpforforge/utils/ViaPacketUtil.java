@@ -18,6 +18,7 @@
 
 package me.toidicakhia.viamcpforforge.utils;
 
+import me.toidicakhia.viamcpforforge.utils.movement.MovementState;
 import net.minecraft.network.play.client.C0CPacketInput;
 
 public class ViaPacketUtil extends MinecraftInstance {

@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package me.toidicakhia.viamcpforforge.utils;
+package me.toidicakhia.viamcpforforge.utils.movement;
 
 import java.util.Objects;
 

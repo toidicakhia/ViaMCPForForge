@@ -20,6 +20,7 @@ package me.toidicakhia.viamcpforforge.injection.forge.mixins.client;
 
 import de.florianmichael.viamcp.ViaMCP;
 import de.florianmichael.viamcp.fixes.AttackOrder;
+import me.toidicakhia.viamcpforforge.handler.client.MinecraftHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.multiplayer.PlayerControllerMP;
@@ -48,8 +49,7 @@ public class MixinMinecraft {
      */
     @Inject(method = "startGame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;checkGLError(Ljava/lang/String;)V", ordinal = 2, shift = At.Shift.AFTER))
     public void startVia(CallbackInfo ci) {
-        ViaMCP.create();
-        ViaMCP.INSTANCE.initAsyncSlider(5, 40, 110, 20);
+        MinecraftHandler.startVia();
     }
 
     /**

@@ -28,8 +28,8 @@ import org.spongepowered.asm.mixin.Overwrite;
 public abstract class MixinWorld {
 
     /**
-     * @author
-     * @reason
+     * @author FlorianMichael
+     * @reason Fix sound engine
      */
     @Overwrite
     public boolean destroyBlock(BlockPos pos, boolean dropBlock) {

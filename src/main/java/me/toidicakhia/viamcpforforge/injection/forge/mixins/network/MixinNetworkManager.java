@@ -33,6 +33,10 @@ public class MixinNetworkManager {
     @Shadow
     private Channel channel;
 
+    /**
+     * @author FlorianMichael
+     * @reason Reorder pipeline after compression threshold
+     */
     @Inject(method = "setCompressionTreshold", at = @At("RETURN"))
     public void reorderPipeline(int p_setCompressionTreshold_1_, CallbackInfo ci) {
         this.channel.pipeline().fireUserEventTriggered(new CompressionReorderEvent());

@@ -42,7 +42,6 @@ public class MixinC0FPacketConfirmTransaction {
      * @author FlorianMichael
      * @reason 1.17+ transaction fix
      */
-
     @Overwrite
     public void writePacketData(PacketBuffer buf) {
         if (ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_17)) {

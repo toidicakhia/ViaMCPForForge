@@ -34,6 +34,10 @@ public abstract class MixinEntityLivingBase extends Entity {
         super(world);
     }
 
+    /**
+     * @author FlorianMichael
+     * @reason 1.9+ movement threshold fix
+     */
     @ModifyConstant(method = "onLivingUpdate", constant = @Constant(doubleValue = 0.005D))
     private double ViaVersion_MovementThreshold(double constant) {
         if (ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_9))

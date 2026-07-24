@@ -34,6 +34,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "net.minecraft.network.NetworkManager$5")
 public class MixinNetworkManager_5 {
 
+    /**
+     * @author FlorianMichael
+     * @reason ViaVersion pipeline initialization
+     */
     @Inject(method = "initChannel", at = @At(value = "TAIL"), remap = false)
     private void onInitChannel(Channel channel, CallbackInfo ci) {
         if (channel instanceof SocketChannel && ViaLoadingBase.getInstance().getTargetVersion().getVersion() != ViaMCP.NATIVE_VERSION) {

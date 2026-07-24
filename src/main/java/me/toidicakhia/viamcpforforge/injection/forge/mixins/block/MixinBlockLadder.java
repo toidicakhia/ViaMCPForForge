@@ -28,6 +28,10 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Mixin(value = BlockLadder.class, priority = 1001)
 public abstract class MixinBlockLadder extends MixinBlock {
 
+    /**
+     * @author toidicakhia
+     * @reason 1.9+ ladder bounding box fix
+     */
     @ModifyConstant(method = "setBlockBoundsBasedOnState", constant = @Constant(floatValue = 0.125F))
     private float ViaVersion_LadderBB(float constant) {
         if (ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_9))

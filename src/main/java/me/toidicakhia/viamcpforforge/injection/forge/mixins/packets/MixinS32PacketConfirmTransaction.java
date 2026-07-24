@@ -42,7 +42,6 @@ public class MixinS32PacketConfirmTransaction {
      * @author FlorianMichael
      * @reason 1.17+ transaction fix
      */
-
     @Overwrite
     public void readPacketData(PacketBuffer buf) {
         if (ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_17)) {

@@ -29,6 +29,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GuiMultiplayer.class)
 public class MixinGuiMultiplayer extends GuiScreen {
+    /**
+     * @author FlorianMichael
+     * @reason Add ViaMCP version slider
+     */
     @Inject(method = "createButtons", at = @At("HEAD"))
     public void createButtons(CallbackInfo ci) {
         AsyncVersionSlider slider = ViaMCP.INSTANCE.getAsyncVersionSlider();

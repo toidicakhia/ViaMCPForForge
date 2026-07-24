@@ -42,18 +42,29 @@ public class MixinMinecraft {
     @Shadow
     public EntityPlayerSP thePlayer;
 
+    /**
+     * @author FlorianMichael
+     * @reason Initialize ViaMCP
+     */
     @Inject(method = "startGame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;checkGLError(Ljava/lang/String;)V", ordinal = 2, shift = At.Shift.AFTER))
     public void startVia(CallbackInfo ci) {
         ViaMCP.create();
         ViaMCP.INSTANCE.initAsyncSlider(5, 40, 110, 20);
     }
 
+    /**
+     * @author FlorianMichael
+     * @reason Fix attack order
+     */
     @Redirect(method = "clickMouse", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/EntityPlayerSP;swingItem()V"))
     private void fixAttackOrder_VanillaSwing(EntityPlayerSP player) {
         AttackOrder.sendConditionalSwing(this.objectMouseOver);
     }
 
-
+    /**
+     * @author FlorianMichael
+     * @reason Fix attack order
+     */
     @Redirect(method = "clickMouse", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;attackEntity(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/entity/Entity;)V"))
     public void fixAttackOrder_VanillaAttack(PlayerControllerMP controller, EntityPlayer player, Entity e) {
         AttackOrder.sendFixedAttack(this.thePlayer, this.objectMouseOver.entityHit);

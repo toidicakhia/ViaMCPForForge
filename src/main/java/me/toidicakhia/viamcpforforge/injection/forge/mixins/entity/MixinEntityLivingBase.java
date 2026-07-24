@@ -20,20 +20,13 @@ package me.toidicakhia.viamcpforforge.injection.forge.mixins.entity;
 
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import me.toidicakhia.viamcpforforge.utils.ViaVersionUtils;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 @Mixin(EntityLivingBase.class)
-public abstract class MixinEntityLivingBase extends Entity {
-
-    public MixinEntityLivingBase(World world) {
-        super(world);
-    }
-
+public abstract class MixinEntityLivingBase extends MixinEntity {
     /**
      * @author FlorianMichael
      * @reason 1.9+ movement threshold fix

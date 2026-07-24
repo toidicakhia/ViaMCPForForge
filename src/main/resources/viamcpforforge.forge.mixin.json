@@ -12,6 +12,7 @@
     "client.MixinWorld",
     "entity.MixinEntity",
     "entity.MixinEntityLivingBase",
+    "entity.MixinEntityPlayerSP",
     "gui.MixinGuiMultiplayer",
     "item.MixinItemBlock",
     "network.MixinNetHandlerPlayClient",

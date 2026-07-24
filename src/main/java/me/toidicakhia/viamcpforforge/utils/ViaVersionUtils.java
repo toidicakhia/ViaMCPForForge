@@ -27,7 +27,6 @@ public class ViaVersionUtils {
     }
 
     public static boolean isCurrentVersionInRangeFromTo(ProtocolVersion fromVersion, ProtocolVersion toVersion) {
-        return isCurrentVersionNewerThanOrEqualTo(fromVersion) &&
-                isCurrentVersionOlderThanOrEqualTo(toVersion);
+        return isCurrentVersionNewerThanOrEqualTo(fromVersion) && isCurrentVersionOlderThanOrEqualTo(toVersion);
     }
 }

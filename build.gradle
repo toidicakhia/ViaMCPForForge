@@ -2,7 +2,7 @@ plugins {
     id "java"
     id "idea"
     id "com.github.johnrengelman.shadow" version "6.1.0"
-    id 'xyz.wagyourtail.unimined' version "1.3.14"
+    id 'xyz.wagyourtail.unimined' version "1.4.1"
     id 'xyz.wagyourtail.jvmdowngrader' version '1.3.6'
 }
 
@@ -85,19 +85,15 @@ shadowJar {
     archiveClassifier.set("dev")
     archiveBaseName = jar.archiveBaseName
     configurations = [project.configurations.include]
-    compileJava.options.encoding = "UTF-8"
 
     duplicatesStrategy DuplicatesStrategy.EXCLUDE
 
     exclude "LICENSE.txt"
-
     exclude "META-INF/maven/**"
     exclude "META-INF/versions/**"
-
     exclude "org/apache/**"
-
     exclude "native-binaries/*"
-    exclude "META-INF/versions/**"
 }
 
 remapJar.finalizedBy("shadeDowngradedApi")
+

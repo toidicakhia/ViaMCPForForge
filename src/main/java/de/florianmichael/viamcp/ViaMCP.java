@@ -76,7 +76,7 @@ public class ViaMCP {
     private PacketHandler queueServerboundPacket(final ServerboundPackets1_19_4 packetType) {
         return wrapper -> {
             wrapper.setPacketType(packetType);
-            wrapper.user().get(ConfigurationState.class).addPacketToQueue(wrapper, false);
+            wrapper.user().get(ConfigurationState.class).addServerboundPacketToQueue(wrapper);
             wrapper.cancel();
         };
     }

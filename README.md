@@ -1,5 +1,5 @@
 # ViaMCPForForge
-A Minecraft Forge mod for **1.8.9** that allows you to connect to servers running any version from **1.7.2 to 1.21.11**.
+A Minecraft Forge mod for **1.8.9** that allows you to connect to servers running any version from **1.8.x to 26.3**.
 
 Built on top of [ViaMCP](https://github.com/ViaVersionMCP/ViaMCP) by FlorianMichael, integrating [ViaVersion](https://github.com/ViaVersion/ViaVersion), [ViaBackwards](https://github.com/ViaVersion/ViaBackwards), and [ViaRewind](https://github.com/ViaVersion/ViaRewind) for comprehensive protocol translation.
 
@@ -12,7 +12,7 @@ ViaForge has known issues such as anticheats flagging clients on version changes
 - Java **8** or newer
 
 ### Supported Server Versions
-1.7.2 → 1.21.11 (49 versions)
+1.8.x → 26.3 (50 versions)
 
 ### Installation
 1. Install [Minecraft Forge 11.15.1.2318 for 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html)
@@ -21,7 +21,7 @@ ViaForge has known issues such as anticheats flagging clients on version changes
 4. Launch the game — use the in-game protocol selector to choose your target server version
 
 ### Building from Source
-Requires **Java 17** to compile (the build toolchain uses `jvmdowngrader` to produce a Java 8-compatible jar).
+Requires **Java 17 or newer** to build (Gradle 9.9.3). The build toolchain uses `jvmdowngrader` to produce a Java 8-compatible jar.
 ```bash
 git clone https://github.com/toidicakhia/ViaMCPForForge.git
 cd ViaMCPForForge

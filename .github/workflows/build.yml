@@ -28,4 +28,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ViaMCPForForge
-          path: build/libs/viamcpforforge-0.8.jar
+          path: |
+            build/libs/viamcpforforge-*.jar
+            !build/libs/*-dev.jar
+            !build/libs/*-downgraded.jar

@@ -18,7 +18,8 @@
 
 package me.toidicakhia.viamcpforforge.injection.forge.mixins.block;
 
-import me.toidicakhia.viamcpforforge.handler.block.BlockLadderHandler;
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import me.toidicakhia.viamcpforforge.utils.ViaVersionUtils;
 import net.minecraft.block.BlockLadder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -33,6 +34,9 @@ public abstract class MixinBlockLadder extends MixinBlock {
      */
     @ModifyConstant(method = "setBlockBoundsBasedOnState", constant = @Constant(floatValue = 0.125F))
     private float ViaVersion_LadderBB(float constant) {
-        return BlockLadderHandler.handleLadderBB();
+        if (ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_9))
+            return 0.1875F;
+
+        return 0.125F;
     }
 }

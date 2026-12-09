@@ -18,12 +18,22 @@
 
 package me.toidicakhia.viamcpforforge.injection.forge.mixins.entity;
 
-import me.toidicakhia.viamcpforforge.handler.entity.EntityPlayerSPHandler;
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import de.florianmichael.vialoadingbase.ViaLoadingBase;
+import me.toidicakhia.viamcpforforge.utils.ViaPacketUtil;
+import me.toidicakhia.viamcpforforge.utils.ViaVersionUtils;
+import me.toidicakhia.viamcpforforge.utils.movement.MovementState;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.network.play.client.C07PacketPlayerDigging;
+import net.minecraft.util.BlockPos;
+import net.minecraft.util.EnumFacing;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -36,25 +46,49 @@ public abstract class MixinEntityPlayerSP {
     @Shadow
     private int positionUpdateTicks;
 
+    @Unique
+    private static MovementState lastState;
+
     @ModifyConstant(method = "onUpdateWalkingPlayer", constant = @Constant(doubleValue = 9.0E-4))
     private double modifyThreshold(double original) {
-        return EntityPlayerSPHandler.resolveThreshold();
+        if (ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_18_2))
+            return 0.0002 * 0.0002;
+
+        return 0.03 * 0.03;
     }
 
     @Redirect(method = "onUpdateWalkingPlayer", at = @At(value = "FIELD", target = "Lnet/minecraft/client/entity/EntityPlayerSP;positionUpdateTicks:I", ordinal = 0))
     private int redirectPositionUpdateTicksForFlag(EntityPlayerSP instance) {
-        return EntityPlayerSPHandler.resolvePositionUpdateTicksForFlag(positionUpdateTicks);
+        if (ViaLoadingBase.getInstance().getTargetVersion().newerThan(ProtocolVersion.v1_8))
+            return positionUpdateTicks - 1;
+
+        return positionUpdateTicks;
     }
 
     @Inject(method = "onUpdateWalkingPlayer", at = @At(value = "FIELD", target = "Lnet/minecraft/client/entity/EntityPlayerSP;lastReportedPitch:F", shift = At.Shift.AFTER))
     private void afterLastReportedPitch(CallbackInfo ci) {
-        this.positionUpdateTicks = EntityPlayerSPHandler.afterLastReportedPitch(this.positionUpdateTicks);
+        if (!ViaLoadingBase.getInstance().getTargetVersion().newerThan(ProtocolVersion.v1_8))
+            this.positionUpdateTicks--;
         this.positionUpdateTicks++;
     }
 
     @Inject(method = "onUpdate", at = @At("RETURN"))
     private void onUpdateReturn(CallbackInfo ci) {
-        EntityPlayerSPHandler.handleMovementState();
+        EntityPlayerSP self = (EntityPlayerSP) (Object) this;
+        MovementState newState = new MovementState(
+            self.movementInput.moveForward > 0.0F,
+            self.movementInput.moveForward < 0.0F,
+            self.movementInput.moveStrafe > 0.0F,
+            self.movementInput.moveStrafe < 0.0F,
+            self.movementInput.jump,
+            self.movementInput.sneak,
+            Minecraft.getMinecraft().gameSettings.keyBindSprint.isKeyDown()
+        );
+
+        if (!newState.equals(lastState) && ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_21_2)) {
+            ViaPacketUtil.sendPacketMovementInputv1212(newState);
+            lastState = newState;
+        }
     }
 
     /**
@@ -63,6 +97,25 @@ public abstract class MixinEntityPlayerSP {
      */
     @Overwrite
     public EntityItem dropOneItem(boolean dropAll) {
-        return EntityPlayerSPHandler.handleDropItem(dropAll);
+        EntityPlayerSP self = (EntityPlayerSP) (Object) this;
+        Minecraft mc = Minecraft.getMinecraft();
+        InventoryPlayer inventoryPlayer = self.inventory;
+
+        if (inventoryPlayer.mainInventory[inventoryPlayer.currentItem] != null) {
+            if (inventoryPlayer.mainInventory[inventoryPlayer.currentItem].stackSize == 0) {
+                inventoryPlayer.mainInventory[inventoryPlayer.currentItem] = null;
+            } else {
+                int stackSize = dropAll ? inventoryPlayer.mainInventory[inventoryPlayer.currentItem].stackSize : 1;
+                inventoryPlayer.mainInventory[inventoryPlayer.currentItem].stackSize -= stackSize;
+            }
+        }
+
+        C07PacketPlayerDigging.Action action = dropAll ? C07PacketPlayerDigging.Action.DROP_ALL_ITEMS : C07PacketPlayerDigging.Action.DROP_ITEM;
+        mc.getNetHandler().addToSendQueue(new C07PacketPlayerDigging(action, BlockPos.ORIGIN, EnumFacing.DOWN));
+
+        if (ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_17))
+            self.swingItem();
+
+        return null;
     }
 }

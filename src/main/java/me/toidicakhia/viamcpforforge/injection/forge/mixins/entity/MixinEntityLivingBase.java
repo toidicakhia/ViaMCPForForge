@@ -18,7 +18,8 @@
 
 package me.toidicakhia.viamcpforforge.injection.forge.mixins.entity;
 
-import me.toidicakhia.viamcpforforge.handler.entity.EntityLivingBaseHandler;
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import me.toidicakhia.viamcpforforge.utils.ViaVersionUtils;
 import net.minecraft.entity.EntityLivingBase;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -32,6 +33,9 @@ public abstract class MixinEntityLivingBase extends MixinEntity {
      */
     @ModifyConstant(method = "onLivingUpdate", constant = @Constant(doubleValue = 0.005D))
     private double ViaVersion_MovementThreshold(double constant) {
-        return EntityLivingBaseHandler.handleMovementThreshold();
+        if (ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_9))
+            return 0.003D;
+
+        return 0.005D;
     }
 }

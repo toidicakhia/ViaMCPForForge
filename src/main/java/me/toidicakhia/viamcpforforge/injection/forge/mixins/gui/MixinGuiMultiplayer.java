@@ -20,7 +20,6 @@ package me.toidicakhia.viamcpforforge.injection.forge.mixins.gui;
 
 import de.florianmichael.viamcp.ViaMCP;
 import de.florianmichael.viamcp.gui.AsyncVersionSlider;
-import me.toidicakhia.viamcpforforge.handler.gui.GuiMultiplayerHandler;
 import net.minecraft.client.gui.GuiMultiplayer;
 import net.minecraft.client.gui.GuiScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,6 +35,8 @@ public class MixinGuiMultiplayer extends GuiScreen {
      */
     @Inject(method = "createButtons", at = @At("HEAD"))
     public void createButtons(CallbackInfo ci) {
-        GuiMultiplayerHandler.createButton(this, buttonList);
+        AsyncVersionSlider slider = ViaMCP.INSTANCE.getAsyncVersionSlider();
+        slider.yPosition = this.height - 28;
+        this.buttonList.add(slider);
     }
 }

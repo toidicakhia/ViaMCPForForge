@@ -7,4 +7,10 @@ pluginManagement {
 
 }
 
+// Unimined's FG2 run configs request a Java 8 toolchain; auto-provision
+// it via the Foojay resolver when no local JDK 8 installation exists.
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 rootProject.name = "ViaMCPForForge"

@@ -12,6 +12,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+      - name: Java setup (JDK 8 toolchain for Unimined FG2 run configs)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'adopt'
+          java-version: 8
       - name: Java setup
         uses: actions/setup-java@v5
         with:

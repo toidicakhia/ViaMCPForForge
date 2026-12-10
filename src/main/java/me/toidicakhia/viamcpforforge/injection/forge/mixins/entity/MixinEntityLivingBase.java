@@ -50,6 +50,7 @@ public abstract class MixinEntityLivingBase extends MixinEntity {
         return mc != null && mc.thePlayer == (Object) this
                 && ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v26_2);
     }
+
     /**
      * @author FlorianMichael
      * @reason 1.9+ movement threshold fix
@@ -64,8 +65,7 @@ public abstract class MixinEntityLivingBase extends MixinEntity {
 
     /**
      * @author FlorianMichael (ViaMCP 26.2 attributes fix)
-     * @reason Replace the hard-coded air friction multiplier with the
-     * {@code minecraft:friction_modifier} attribute sent by the server on 26.2+
+     * @reason 26.2 friction_modifier replaces the hard-coded 0.91
      */
     @ModifyConstant(method = "moveEntityWithHeading", constant = @Constant(floatValue = 0.91F))
     private float modifyFrictionModifier(float constant) {
@@ -78,8 +78,7 @@ public abstract class MixinEntityLivingBase extends MixinEntity {
 
     /**
      * @author FlorianMichael (ViaMCP 26.2 attributes fix)
-     * @reason Replace the hard-coded 0.98 vertical drag with the
-     * {@code minecraft:air_drag_modifier} attribute sent by the server on 26.2+
+     * @reason 26.2 air_drag_modifier replaces the hard-coded 0.98 vertical drag
      */
     @ModifyConstant(method = "moveEntityWithHeading", constant = @Constant(doubleValue = 0.9800000190734863D))
     private double modifyAirDragModifier(double constant) {
@@ -92,8 +91,7 @@ public abstract class MixinEntityLivingBase extends MixinEntity {
 
     /**
      * @author FlorianMichael (ViaMCP 26.2 attributes fix)
-     * @reason Keep the {@code minecraft:bounciness} share of horizontal motion after a
-     * horizontal collision instead of the 1.8 behaviour of only applying friction
+     * @reason 26.2 bounciness: keep this share of horizontal motion after a horizontal collision
      */
     @Inject(method = "moveEntityWithHeading", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;moveEntity(DDD)V", shift = At.Shift.AFTER))
     private void applyBouncinessModifier(float strafe, float forward, CallbackInfo ci) {

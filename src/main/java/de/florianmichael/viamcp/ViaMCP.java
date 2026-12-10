@@ -51,11 +51,7 @@ public class ViaMCP {
     public final static int NATIVE_VERSION = 47;
     public static ViaMCP INSTANCE;
 
-    /**
-     * The connection of the current login, captured by {@link #fixHypixelLogin()} when the
-     * server acknowledges the login. Used by the configuration-phase packets sent from
-     * {@code Minecraft#runTick()} (see MixinMinecraft).
-     */
+    // Captured on login acknowledge (fixHypixelLogin), used for the Hypixel configuration packets
     public UserConnection user;
 
     public static void create() {
@@ -75,8 +71,6 @@ public class ViaMCP {
     }
 
     public void applyFix() {
-        // We handle the transaction differences in the net code (see the packet mixins),
-        // so the Via handlers can pass those packets through unchanged
         fixTransactions();
         fixPacketInOnePointTwenty();
         fixHypixelLogin();
@@ -107,12 +101,7 @@ public class ViaMCP {
         };
     }
 
-    /**
-     * Hypixel join fix (ported from ViaMCP): capture the {@link UserConnection} on login
-     * acknowledge and rewrite the login {@code HELLO} packet with the session profile, so
-     * 1.21.4+ logins carry the correct name/UUID. The brand and client-information packets
-     * Hypixel expects during the configuration phase are sent from MixinMinecraft#runTick().
-     */
+    // Hypixel join fix: capture the connection and rewrite HELLO with the session profile
     private void fixHypixelLogin() {
         final Protocol1_20_3To1_20_2 protocol = Via.getManager().getProtocolManager().getProtocol(Protocol1_20_3To1_20_2.class);
         if (protocol == null) return;
@@ -136,13 +125,7 @@ public class ViaMCP {
         });
     }
 
-    /**
-     * 26.2 attributes fix (ported from ViaMCP): same attribute-id remapping as ViaBackwards'
-     * own handler, but additionally records the computed final values of the attributes that
-     * were introduced in 26.2 ({@code air_drag_modifier}, {@code friction_modifier},
-     * {@code bounciness}) for the local player. MixinEntityLivingBase then uses those values
-     * in place of the hard-coded 1.8 constants (0.98 vertical drag, 0.91 friction).
-     */
+    // 26.2 attributes: remap ids like ViaBackwards and record air_drag/friction/bounciness for the local player
     private void fix26_2Attributes() {
         final Protocol26_2To26_1 protocol = Via.getManager().getProtocolManager().getProtocol(Protocol26_2To26_1.class);
         if (protocol == null) return;

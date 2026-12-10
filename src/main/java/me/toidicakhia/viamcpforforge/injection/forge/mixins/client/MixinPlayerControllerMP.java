@@ -38,11 +38,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import java.util.Collection;
 
 /**
- * SequenceId fix for 1.19+ (ported from ViaMCP): since 1.19, block digging/placing packets
- * carry an incrementing sequence id that the server uses to acknowledge predicted block
- * changes. The 1.8 C07/C08 packets have no sequence, so ViaBackwards would fill in a
- * constant {@code 0} for every packet. Sending the equivalent 1.19 packet directly with a
- * proper client-side counter keeps the sequence in sync with a native 1.19+ client.
+ * 1.19+ sequence id fix: raw 1.19 dig/place/use packets with an incrementing
+ * sequence instead of the constant 0 ViaBackwards would fill in for C07/C08.
  */
 @Mixin(PlayerControllerMP.class)
 public abstract class MixinPlayerControllerMP {

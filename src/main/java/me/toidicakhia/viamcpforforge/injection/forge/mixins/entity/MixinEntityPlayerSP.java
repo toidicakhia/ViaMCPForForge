@@ -97,8 +97,7 @@ public abstract class MixinEntityPlayerSP {
 
     /**
      * @author FlorianMichael (ViaMCP GrimAC PacketOrderB fix)
-     * @reason On 1.9+ send the swing as a raw 1.9 packet instead of the queued 1.8 C0A packet,
-     * so it is not reordered after the attack/interact packet by ViaRewind
+     * @reason GrimAC PacketOrderB fix: raw 1.9 swing instead of the queued 1.8 packet
      */
     @Redirect(method = "swingItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/NetHandlerPlayClient;addToSendQueue(Lnet/minecraft/network/Packet;)V"))
     private void redirectSwingAnimationPacket(NetHandlerPlayClient handler, Packet packet) {

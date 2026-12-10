@@ -16,13 +16,8 @@
 package me.toidicakhia.viamcpforforge.utils.attributes;
 
 /**
- * Values of the attributes introduced in Minecraft 26.2
- * ({@code minecraft:air_drag_modifier}, {@code minecraft:friction_modifier} and
- * {@code minecraft:bounciness}) for the local player, captured from
- * {@code UPDATE_ATTRIBUTES} packets by {@code ViaMCP#fix26_2Attributes()}.
- * <p>
- * A value of {@link Double#NaN} means the attribute has not been sent by the
- * server yet, in which case callers must keep the vanilla 1.8 constant.
+ * 26.2 attributes of the local player.
+ * NaN means the server has not sent the attribute yet.
  */
 public class NewAttributes {
 

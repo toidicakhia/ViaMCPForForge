@@ -89,11 +89,7 @@ public class MixinMinecraft {
 
     /**
      * @author FlorianMichael (ViaMCP Hypixel join fix)
-     * @reason Hypixel only allows 1.21.4+ clients and expects the vanilla brand and
-     * client-information packets during the configuration phase. The upstream patch sends
-     * them unconditionally at the head of every tick; here they are sent only once per
-     * connection and only while the server is still in State.CONFIGURATION, which is the
-     * window in which a 1.21.4+ client would send them.
+     * @reason Hypixel 1.21.4+ join fix: brand + client information, once during the configuration phase
      */
     @Inject(method = "runTick", at = @At("HEAD"))
     private void sendHypixelConfigurationPackets(CallbackInfo ci) {
@@ -131,7 +127,7 @@ public class MixinMinecraft {
 
             this.hypixelInfoSentFor = user;
         } catch (Throwable ignored) {
-            // Not fully connected yet (or already disconnected): retry on a later tick
+            // Retry on a later tick
         }
     }
 }

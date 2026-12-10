@@ -50,15 +50,7 @@ public class AttackOrder {
         }
     }
 
-    /**
-     * Sends a raw 1.9 {@code SWING} packet instead of the 1.8 {@code C0A} animation packet.
-     * ViaRewind queues 1.8 swing packets until the next movement packet, which reorders the
-     * swing after the attack packet on 1.9+ servers and trips GrimAC's PacketOrderB check.
-     * Bypassing that queue keeps swing/attack ordering identical to a native 1.9+ client.
-     *
-     * @return {@code true} if the packet was sent, {@code false} if there is no Via connection
-     * (e.g. singleplayer) and the caller should fall back to the vanilla packet
-     */
+    // Raw 1.9 SWING bypassing ViaRewind's swing queue (GrimAC PacketOrderB); false without a Via connection
     public static boolean send1_9Animation() {
         if (Via.getManager() == null) return false;
 

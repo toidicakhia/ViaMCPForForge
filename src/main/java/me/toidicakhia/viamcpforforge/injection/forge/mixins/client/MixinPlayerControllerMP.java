@@ -48,15 +48,15 @@ import java.util.Collection;
 public abstract class MixinPlayerControllerMP {
 
     @Unique
-    private int viamcp$sequenceId;
+    private int sequenceId;
 
     @Unique
-    private int viamcp$getSequenceId() {
-        return ++this.viamcp$sequenceId;
+    private int getSequenceId() {
+        return ++this.sequenceId;
     }
 
     @Unique
-    private UserConnection viamcp$firstConnection() {
+    private UserConnection firstConnection() {
         if (Via.getManager() == null) return null;
 
         Collection<UserConnection> connections = Via.getManager().getConnectionManager().getConnections();
@@ -64,8 +64,8 @@ public abstract class MixinPlayerControllerMP {
     }
 
     @Unique
-    private boolean viamcp$sendPlayerAction(C07PacketPlayerDigging packet) {
-        UserConnection connection = viamcp$firstConnection();
+    private boolean sendPlayerAction(C07PacketPlayerDigging packet) {
+        UserConnection connection = firstConnection();
         if (connection == null) return false;
 
         BlockPos pos = packet.getPosition();
@@ -73,14 +73,14 @@ public abstract class MixinPlayerControllerMP {
         wrapper.write(Types.VAR_INT, packet.getStatus().ordinal());
         wrapper.write(Types.BLOCK_POSITION1_14, new BlockPosition(pos.getX(), pos.getY(), pos.getZ()));
         wrapper.write(Types.UNSIGNED_BYTE, (short) packet.getFacing().getIndex());
-        wrapper.write(Types.VAR_INT, viamcp$getSequenceId());
+        wrapper.write(Types.VAR_INT, getSequenceId());
         wrapper.sendToServer(Protocol1_19To1_18_2.class);
         return true;
     }
 
     @Unique
-    private boolean viamcp$sendUseItemOn(C08PacketPlayerBlockPlacement packet) {
-        UserConnection connection = viamcp$firstConnection();
+    private boolean sendUseItemOn(C08PacketPlayerBlockPlacement packet) {
+        UserConnection connection = firstConnection();
         if (connection == null) return false;
 
         BlockPos pos = packet.getPosition();
@@ -92,25 +92,25 @@ public abstract class MixinPlayerControllerMP {
         wrapper.write(Types.FLOAT, packet.getPlacedBlockOffsetY());
         wrapper.write(Types.FLOAT, packet.getPlacedBlockOffsetZ());
         wrapper.write(Types.BOOLEAN, false); // Inside block
-        wrapper.write(Types.VAR_INT, viamcp$getSequenceId());
+        wrapper.write(Types.VAR_INT, getSequenceId());
         wrapper.sendToServer(Protocol1_19To1_18_2.class);
         return true;
     }
 
     @Unique
-    private boolean viamcp$sendUseItem() {
-        UserConnection connection = viamcp$firstConnection();
+    private boolean sendUseItem() {
+        UserConnection connection = firstConnection();
         if (connection == null) return false;
 
         PacketWrapper wrapper = PacketWrapper.create(ServerboundPackets1_19.USE_ITEM, connection);
         wrapper.write(Types.VAR_INT, 0); // Main hand
-        wrapper.write(Types.VAR_INT, viamcp$getSequenceId());
+        wrapper.write(Types.VAR_INT, getSequenceId());
         wrapper.sendToServer(Protocol1_19To1_18_2.class);
         return true;
     }
 
     @Unique
-    private boolean viamcp$isSequenceTarget() {
+    private boolean isSequenceTarget() {
         return ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_19);
     }
 
@@ -122,8 +122,8 @@ public abstract class MixinPlayerControllerMP {
     private void redirectClickBlockPacket(NetHandlerPlayClient handler, Packet packet) {
         if (packet instanceof C07PacketPlayerDigging
                 && ((C07PacketPlayerDigging) packet).getStatus() == C07PacketPlayerDigging.Action.START_DESTROY_BLOCK
-                && viamcp$isSequenceTarget()
-                && viamcp$sendPlayerAction((C07PacketPlayerDigging) packet)) {
+                && isSequenceTarget()
+                && sendPlayerAction((C07PacketPlayerDigging) packet)) {
             return;
         }
         handler.addToSendQueue(packet);
@@ -139,8 +139,8 @@ public abstract class MixinPlayerControllerMP {
             C07PacketPlayerDigging.Action status = ((C07PacketPlayerDigging) packet).getStatus();
             if ((status == C07PacketPlayerDigging.Action.START_DESTROY_BLOCK
                     || status == C07PacketPlayerDigging.Action.STOP_DESTROY_BLOCK)
-                    && viamcp$isSequenceTarget()
-                    && viamcp$sendPlayerAction((C07PacketPlayerDigging) packet)) {
+                    && isSequenceTarget()
+                    && sendPlayerAction((C07PacketPlayerDigging) packet)) {
                 return;
             }
         }
@@ -154,8 +154,8 @@ public abstract class MixinPlayerControllerMP {
     @Redirect(method = "onPlayerRightClick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/NetHandlerPlayClient;addToSendQueue(Lnet/minecraft/network/Packet;)V"))
     private void redirectRightClickPacket(NetHandlerPlayClient handler, Packet packet) {
         if (packet instanceof C08PacketPlayerBlockPlacement
-                && viamcp$isSequenceTarget()
-                && viamcp$sendUseItemOn((C08PacketPlayerBlockPlacement) packet)) {
+                && isSequenceTarget()
+                && sendUseItemOn((C08PacketPlayerBlockPlacement) packet)) {
             return;
         }
         handler.addToSendQueue(packet);
@@ -168,8 +168,8 @@ public abstract class MixinPlayerControllerMP {
     @Redirect(method = "sendUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/NetHandlerPlayClient;addToSendQueue(Lnet/minecraft/network/Packet;)V"))
     private void redirectUseItemPacket(NetHandlerPlayClient handler, Packet packet) {
         if (packet instanceof C08PacketPlayerBlockPlacement
-                && viamcp$isSequenceTarget()
-                && viamcp$sendUseItem()) {
+                && isSequenceTarget()
+                && sendUseItem()) {
             return;
         }
         handler.addToSendQueue(packet);

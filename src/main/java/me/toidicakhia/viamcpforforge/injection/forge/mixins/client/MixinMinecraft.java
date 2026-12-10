@@ -57,7 +57,7 @@ public class MixinMinecraft {
     public GameSettings gameSettings;
 
     @Unique
-    private UserConnection viamcp$hypixelInfoSentFor;
+    private UserConnection hypixelInfoSentFor;
 
     /**
      * @author FlorianMichael
@@ -100,7 +100,7 @@ public class MixinMinecraft {
         if (ViaMCP.INSTANCE == null) return;
 
         UserConnection user = ViaMCP.INSTANCE.user;
-        if (user == null || user == this.viamcp$hypixelInfoSentFor) return;
+        if (user == null || user == this.hypixelInfoSentFor) return;
         if (!ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v1_21_4)) return;
 
         try {
@@ -129,7 +129,7 @@ public class MixinMinecraft {
             clientInformation.write(Types.BOOLEAN, true); // Allow server listings
             clientInformation.sendToServer(Protocol1_20_3To1_20_2.class);
 
-            this.viamcp$hypixelInfoSentFor = user;
+            this.hypixelInfoSentFor = user;
         } catch (Throwable ignored) {
             // Not fully connected yet (or already disconnected): retry on a later tick
         }

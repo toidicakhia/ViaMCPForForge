@@ -45,7 +45,7 @@ public abstract class MixinEntityLivingBase extends MixinEntity {
     public boolean isCollidedHorizontally;
 
     @Unique
-    private boolean viamcp$isLocalPlayer26_2() {
+    private boolean isLocalPlayer26_2() {
         Minecraft mc = Minecraft.getMinecraft();
         return mc != null && mc.thePlayer == (Object) this
                 && ViaVersionUtils.isCurrentVersionNewerThanOrEqualTo(ProtocolVersion.v26_2);
@@ -69,7 +69,7 @@ public abstract class MixinEntityLivingBase extends MixinEntity {
      */
     @ModifyConstant(method = "moveEntityWithHeading", constant = @Constant(floatValue = 0.91F))
     private float modifyFrictionModifier(float constant) {
-        if (viamcp$isLocalPlayer26_2()) {
+        if (isLocalPlayer26_2()) {
             double friction = NewAttributes.localPlayer().getFriction();
             if (!Double.isNaN(friction)) return (float) friction;
         }
@@ -83,7 +83,7 @@ public abstract class MixinEntityLivingBase extends MixinEntity {
      */
     @ModifyConstant(method = "moveEntityWithHeading", constant = @Constant(doubleValue = 0.9800000190734863D))
     private double modifyAirDragModifier(double constant) {
-        if (viamcp$isLocalPlayer26_2()) {
+        if (isLocalPlayer26_2()) {
             double airDrag = NewAttributes.localPlayer().getAirDrag();
             if (!Double.isNaN(airDrag)) return airDrag;
         }
@@ -97,7 +97,7 @@ public abstract class MixinEntityLivingBase extends MixinEntity {
      */
     @Inject(method = "moveEntityWithHeading", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;moveEntity(DDD)V", shift = At.Shift.AFTER))
     private void applyBouncinessModifier(float strafe, float forward, CallbackInfo ci) {
-        if (!this.isCollidedHorizontally || !viamcp$isLocalPlayer26_2()) return;
+        if (!this.isCollidedHorizontally || !isLocalPlayer26_2()) return;
 
         double bounciness = NewAttributes.localPlayer().getBounciness();
         if (!Double.isNaN(bounciness)) {

@@ -18,12 +18,20 @@
 
 package de.florianmichael.viamcp.fixes;
 
+import com.viaversion.viaversion.api.Via;
+import com.viaversion.viaversion.api.connection.UserConnection;
+import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import com.viaversion.viaversion.api.type.Types;
+import com.viaversion.viaversion.protocols.v1_8to1_9.packet.ServerboundPackets1_9;
+import com.viaversion.viarewind.protocol.v1_9to1_8.Protocol1_9To1_8;
 import de.florianmichael.vialoadingbase.ViaLoadingBase;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MovingObjectPosition;
+
+import java.util.Collection;
 
 public class AttackOrder {
     private final static Minecraft mc = Minecraft.getMinecraft();
@@ -40,5 +48,27 @@ public class AttackOrder {
             mc.playerController.attackEntity(entityIn, target);
             mc.thePlayer.swingItem();
         }
+    }
+
+    /**
+     * Sends a raw 1.9 {@code SWING} packet instead of the 1.8 {@code C0A} animation packet.
+     * ViaRewind queues 1.8 swing packets until the next movement packet, which reorders the
+     * swing after the attack packet on 1.9+ servers and trips GrimAC's PacketOrderB check.
+     * Bypassing that queue keeps swing/attack ordering identical to a native 1.9+ client.
+     *
+     * @return {@code true} if the packet was sent, {@code false} if there is no Via connection
+     * (e.g. singleplayer) and the caller should fall back to the vanilla packet
+     */
+    public static boolean send1_9Animation() {
+        if (Via.getManager() == null) return false;
+
+        Collection<UserConnection> connections = Via.getManager().getConnectionManager().getConnections();
+        if (connections == null || connections.isEmpty()) return false;
+
+        UserConnection connection = connections.iterator().next();
+        PacketWrapper swing = PacketWrapper.create(ServerboundPackets1_9.SWING, connection);
+        swing.write(Types.VAR_INT, 0); // Main hand
+        swing.sendToServer(Protocol1_9To1_8.class);
+        return true;
     }
 }

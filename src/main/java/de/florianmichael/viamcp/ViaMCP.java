@@ -18,10 +18,19 @@
 
 package de.florianmichael.viamcp;
 
+import com.mojang.authlib.GameProfile;
 import com.viaversion.viabackwards.protocol.v1_17to1_16_4.Protocol1_17To1_16_4;
+import com.viaversion.viabackwards.protocol.v1_20_3to1_20_2.Protocol1_20_3To1_20_2;
+import com.viaversion.viabackwards.protocol.v26_2to26_1.Protocol26_2To26_1;
 import com.viaversion.viaversion.api.Via;
+import com.viaversion.viaversion.api.connection.UserConnection;
+import com.viaversion.viaversion.api.data.entity.EntityTracker;
+import com.viaversion.viaversion.api.protocol.Protocol;
+import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.protocol.packet.State;
 import com.viaversion.viaversion.api.protocol.remapper.PacketHandler;
+import com.viaversion.viaversion.api.type.Types;
+import com.viaversion.viaversion.protocols.base.ServerboundLoginPackets;
 import com.viaversion.viaversion.protocols.v1_16_1to1_16_2.packet.ClientboundPackets1_16_2;
 import com.viaversion.viaversion.protocols.v1_16_1to1_16_2.packet.ServerboundPackets1_16_2;
 import com.viaversion.viaversion.protocols.v1_16_4to1_17.packet.ClientboundPackets1_17;
@@ -30,14 +39,24 @@ import com.viaversion.viaversion.protocols.v1_19_3to1_19_4.packet.ServerboundPac
 import com.viaversion.viaversion.protocols.v1_20to1_20_2.Protocol1_20To1_20_2;
 import com.viaversion.viaversion.protocols.v1_20to1_20_2.packet.ServerboundConfigurationPackets1_20_2;
 import com.viaversion.viaversion.protocols.v1_20to1_20_2.storage.ConfigurationState;
+import com.viaversion.viaversion.protocols.v1_21_11to26_1.packet.ClientboundPackets26_1;
 import de.florianmichael.vialoadingbase.ViaLoadingBase;
 import de.florianmichael.viamcp.gui.AsyncVersionSlider;
+import me.toidicakhia.viamcpforforge.utils.attributes.NewAttributes;
+import net.minecraft.client.Minecraft;
 
 import java.io.File;
 
 public class ViaMCP {
     public final static int NATIVE_VERSION = 47;
     public static ViaMCP INSTANCE;
+
+    /**
+     * The connection of the current login, captured by {@link #fixHypixelLogin()} when the
+     * server acknowledges the login. Used by the configuration-phase packets sent from
+     * {@code Minecraft#runTick()} (see MixinMinecraft).
+     */
+    public UserConnection user;
 
     public static void create() {
         INSTANCE = new ViaMCP();
@@ -52,9 +71,16 @@ public class ViaMCP {
             }
         }).build();
 
-        // Add this line if you implement the transaction fixes into the game code
+        applyFix();
+    }
+
+    public void applyFix() {
+        // We handle the transaction differences in the net code (see the packet mixins),
+        // so the Via handlers can pass those packets through unchanged
         fixTransactions();
         fixPacketInOnePointTwenty();
+        fixHypixelLogin();
+        fix26_2Attributes();
     }
 
     private void fixTransactions() {
@@ -79,6 +105,130 @@ public class ViaMCP {
             wrapper.user().get(ConfigurationState.class).addServerboundPacketToQueue(wrapper);
             wrapper.cancel();
         };
+    }
+
+    /**
+     * Hypixel join fix (ported from ViaMCP): capture the {@link UserConnection} on login
+     * acknowledge and rewrite the login {@code HELLO} packet with the session profile, so
+     * 1.21.4+ logins carry the correct name/UUID. The brand and client-information packets
+     * Hypixel expects during the configuration phase are sent from MixinMinecraft#runTick().
+     */
+    private void fixHypixelLogin() {
+        final Protocol1_20_3To1_20_2 protocol = Via.getManager().getProtocolManager().getProtocol(Protocol1_20_3To1_20_2.class);
+        if (protocol == null) return;
+
+        protocol.registerServerbound(State.LOGIN, ServerboundLoginPackets.LOGIN_ACKNOWLEDGED, packetWrapper -> {
+            this.user = packetWrapper.user();
+            NewAttributes.reset();
+        });
+        protocol.registerServerbound(State.LOGIN, ServerboundLoginPackets.HELLO, packetWrapper -> {
+            final Minecraft mc = Minecraft.getMinecraft();
+            final GameProfile profile = mc != null && mc.getSession() != null ? mc.getSession().getProfile() : null;
+            if (profile == null || profile.getName() == null || profile.getId() == null) {
+                return; // Keep the packet as transformed by the lower protocols
+            }
+
+            packetWrapper.cancel();
+            final PacketWrapper packet = PacketWrapper.create(ServerboundLoginPackets.HELLO, packetWrapper.user());
+            packet.write(Types.STRING, profile.getName());
+            packet.write(Types.UUID, profile.getId());
+            packet.sendToServer(Protocol1_20_3To1_20_2.class);
+        });
+    }
+
+    /**
+     * 26.2 attributes fix (ported from ViaMCP): same attribute-id remapping as ViaBackwards'
+     * own handler, but additionally records the computed final values of the attributes that
+     * were introduced in 26.2 ({@code air_drag_modifier}, {@code friction_modifier},
+     * {@code bounciness}) for the local player. MixinEntityLivingBase then uses those values
+     * in place of the hard-coded 1.8 constants (0.98 vertical drag, 0.91 friction).
+     */
+    private void fix26_2Attributes() {
+        final Protocol26_2To26_1 protocol = Via.getManager().getProtocolManager().getProtocol(Protocol26_2To26_1.class);
+        if (protocol == null) return;
+
+        protocol.registerClientbound(ClientboundPackets26_1.UPDATE_ATTRIBUTES, ClientboundPackets26_1.UPDATE_ATTRIBUTES, handler -> {
+            if (protocol.getMappingData() == null) return;
+
+            final int entityId = handler.passthrough(Types.VAR_INT);
+            final int size = handler.passthrough(Types.VAR_INT);
+            int newSize = size;
+            final boolean localPlayer = isLocalPlayer(handler.user(), protocol, entityId);
+
+            for (int i = 0; i < size; i++) {
+                final int attributeId = handler.read(Types.VAR_INT);
+                final int mappedId = protocol.getMappingData().getNewAttributeId(attributeId);
+                String attributeKey = null;
+                try {
+                    attributeKey = protocol.getMappingData().getAttributeMappings().identifier(attributeId);
+                } catch (Throwable ignored) {
+                }
+
+                final double base = handler.read(Types.DOUBLE);
+                final int modifierSize = handler.read(Types.VAR_INT);
+
+                double addValue = 0.0D;
+                double addMultipliedBase = 0.0D;
+                double multipliedTotal = 1.0D;
+
+                if (mappedId == -1) {
+                    newSize--;
+                } else {
+                    handler.write(Types.VAR_INT, mappedId);
+                    handler.write(Types.DOUBLE, base);
+                    handler.write(Types.VAR_INT, modifierSize);
+                }
+
+                for (int j = 0; j < modifierSize; j++) {
+                    final String modifierId = handler.read(Types.STRING);
+                    final double amount = handler.read(Types.DOUBLE);
+                    final byte operation = handler.read(Types.BYTE);
+
+                    if (operation == 0) {
+                        addValue += amount;
+                    } else if (operation == 1) {
+                        addMultipliedBase += amount;
+                    } else if (operation == 2) {
+                        multipliedTotal *= 1.0D + amount;
+                    }
+
+                    if (mappedId != -1) {
+                        handler.write(Types.STRING, modifierId);
+                        handler.write(Types.DOUBLE, amount);
+                        handler.write(Types.BYTE, operation);
+                    }
+                }
+
+                if (localPlayer) {
+                    final double finalValue = (base + addValue + base * addMultipliedBase) * multipliedTotal;
+                    final NewAttributes attributes = NewAttributes.localPlayer();
+                    if ("minecraft:air_drag_modifier".equals(attributeKey)) {
+                        attributes.setAirDrag(finalValue);
+                    } else if ("minecraft:bounciness".equals(attributeKey)) {
+                        attributes.setBounciness(finalValue);
+                    } else if ("minecraft:friction_modifier".equals(attributeKey)) {
+                        attributes.setFriction(finalValue);
+                    }
+                }
+            }
+
+            if (size != newSize) {
+                handler.set(Types.VAR_INT, 1, newSize);
+            }
+        }, true);
+    }
+
+    private boolean isLocalPlayer(final UserConnection connection, final Protocol<?, ?, ?, ?> protocol, final int entityId) {
+        try {
+            final EntityTracker tracker = connection.getEntityTracker(protocol);
+            if (tracker != null && tracker.hasClientEntityId() && tracker.clientEntityId() == entityId) {
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
+
+        final Minecraft mc = Minecraft.getMinecraft();
+        return mc != null && mc.thePlayer != null && mc.thePlayer.getEntityId() == entityId;
     }
 
     public void initAsyncSlider() {

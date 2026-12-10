@@ -20,14 +20,18 @@ package me.toidicakhia.viamcpforforge.injection.forge.mixins.entity;
 
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import de.florianmichael.vialoadingbase.ViaLoadingBase;
+import de.florianmichael.viamcp.fixes.AttackOrder;
 import me.toidicakhia.viamcpforforge.utils.ViaPacketUtil;
 import me.toidicakhia.viamcpforforge.utils.ViaVersionUtils;
 import me.toidicakhia.viamcpforforge.utils.movement.MovementState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.network.Packet;
 import net.minecraft.network.play.client.C07PacketPlayerDigging;
+import net.minecraft.network.play.client.C0APacketAnimation;
 import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumFacing;
 import org.spongepowered.asm.mixin.Mixin;
@@ -89,6 +93,23 @@ public abstract class MixinEntityPlayerSP {
             ViaPacketUtil.sendPacketMovementInputv1212(newState);
             lastState = newState;
         }
+    }
+
+    /**
+     * @author FlorianMichael (ViaMCP GrimAC PacketOrderB fix)
+     * @reason On 1.9+ send the swing as a raw 1.9 packet instead of the queued 1.8 C0A packet,
+     * so it is not reordered after the attack/interact packet by ViaRewind
+     */
+    @Redirect(method = "swingItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/NetHandlerPlayClient;addToSendQueue(Lnet/minecraft/network/Packet;)V"))
+    private void redirectSwingAnimationPacket(NetHandlerPlayClient handler, Packet packet) {
+        if (packet instanceof C0APacketAnimation
+                && ViaLoadingBase.getInstance() != null
+                && ViaLoadingBase.getInstance().getTargetVersion() != null
+                && ViaLoadingBase.getInstance().getTargetVersion().newerThan(ProtocolVersion.v1_8)
+                && AttackOrder.send1_9Animation()) {
+            return;
+        }
+        handler.addToSendQueue(packet);
     }
 
     /**
